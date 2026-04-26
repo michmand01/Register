@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="card">
+  <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+    <div>
+      <h2 style="margin-top:0;">Transactions</h2>
+      <p style="margin:0; color:var(--muted);">
+        Audit trail of ADD (restock/new) and TAKE (issued gifts).
+      </p>
+    </div>
+
+    <div class="btn-row">
+      <a class="btn" href="{{ url_for('transactions', action='all') }}">All</a>
+      <a class="btn" href="{{ url_for('transactions', action='add') }}">ADD</a>
+      <a class="btn" href="{{ url_for('transactions', action='take') }}">TAKE</a>
+    </div>
+  </div>
+
+  <div style="height:12px;"></div>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Action</th>
+        <th>Gift</th>
+        <th>Delta</th>
+        <th>Recipient</th>
+        <th>Reason</th>
+        <th>By</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in txs %}
+      <tr>
+        <td>{{ t.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+        <td>{{ t.action }}</td>
+        <td style="font-weight:900;">{{ t.gift_item_name_snapshot }}</td>
+        <td style="font-weight:900; color: var(--green-dark);">{{ t.delta }}</td>
+        <td>{{ t.recipient_name or "-" }}</td>
+        <td>{{ t.reason }}</td>
+        <td>{{ t.performed_by_name_snapshot }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+</div>
+
+{% endblock %}

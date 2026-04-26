@@ -1,0 +1,92 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="dashboard-page">
+  <div class="dashboard-hero card">
+    <div class="hero-copy">
+      <p class="eyebrow">Gift Register Analytics</p>
+      <h1>Your CX Command Center</h1>
+<p>See stock levels, gift movement, and team activity in real time everything you need, right at your fingertips.</p>.</p>
+    
+
+  <div class="grid grid-4">
+    <div class="card kpi">
+      <div class="label">Total Items (stock units)</div>
+      <div class="value">{{ total_items }}</div>
+    </div>
+    <div class="card kpi">
+      <div class="label">Low Stock Items (&lt;25)</div>
+      <div class="value" style="color:#b45309;">{{ low_stock }}</div>
+    </div>
+    <div class="card kpi">
+      <div class="label">Out of Stock Items</div>
+      <div class="value" style="color:#b91c1c;">{{ out_stock }}</div>
+    </div>
+    <div class="card kpi">
+      <div class="label">Signed in as</div>
+      <div class="value" style="font-size:18px;">{{ user.full_name }}</div>
+      <div class="label" style="margin-top:8px;">Role: {{ user.role }}</div>
+    </div>
+  </div>
+
+  <div style="height:16px;"></div>
+
+  <div class="analytics-grid">
+    <div class="analytics-card">
+      <div class="analytics-label">Gift Issue Volume</div>
+      <div class="analytics-value">{{ total_issued }}</div>
+      <div class="analytics-meta">Issued gift transactions</div>
+    </div>
+    <div class="analytics-card">
+      <div class="analytics-label">Inventory Health</div>
+      <div class="analytics-value">{{ inventory_health }}%</div>
+      <div class="analytics-meta">Items in stock</div>
+    </div>
+    <div class="analytics-card">
+      <div class="analytics-label">Restock Actions</div>
+      <div class="analytics-value">{{ total_adds }}</div>
+      <div class="analytics-meta">Add inventory events</div>
+    </div>
+    <div class="analytics-card">
+      <div class="analytics-label">Avg Issue Size</div>
+      <div class="analytics-value">{{ avg_issue_qty }}</div>
+      <div class="analytics-meta">Items per issue</div>
+    </div>
+  </div>
+
+  <div style="height:16px;"></div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">Recent Activity</h3>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Action</th>
+        <th>Gift</th>
+        <th>Qty</th>
+        <th>Recipient</th>
+        <th>Reason</th>
+        <th>By</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in recent_tx %}
+      <tr>
+        <td>{{ t.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+        <td>{{ t.action }}</td>
+        <td>{{ t.gift_item_name_snapshot }}</td>
+        <td>{{ t.delta }}</td>
+        <td>{{ t.recipient_name or "-" }}</td>
+        <td>{{ t.reason }}</td>
+        <td>{{ t.performed_by_name_snapshot }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div style="height:10px;"></div>
+  <a href="{{ url_for('transactions') }}">View full transactions →</a>
+</div>
+</div>
+
+{% endblock %}

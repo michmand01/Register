@@ -1,0 +1,146 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="card" style="margin-bottom:14px;">
+  <h2 style="margin-top:0;">Inventory (CX Gifts)</h2>
+
+  <form method="GET" class="btn-row" style="align-items:center;">
+    <input name="q" type="text" placeholder="Search name, SKU, description"
+           value="{{ request.args.get('q','') }}" style="flex:1; min-width: 240px;">
+    <select name="status">
+      <option value="all" {% if request.args.get('status','all')=='all' %}selected{% endif %}>All</option>
+      <option value="low" {% if request.args.get('status')=='low' %}selected{% endif %}>Low Stock</option>
+      <option value="out" {% if request.args.get('status')=='out' %}selected{% endif %}>Out of Stock</option>
+    </select>
+    <button class="btn" type="submit">Filter</button>
+  </form>
+
+  {% if user.role in ['cx-admin','cx-office'] %}
+    <div style="height:14px;"></div>
+    <details>
+      <summary style="cursor:pointer; font-weight:900; color: var(--green-dark);">Add new item</summary>
+      <div style="height:10px;"></div>
+
+      <form method="POST" action="{{ url_for('inventory_add') }}" class="form">
+        <div class="field">
+          <label>Name</label>
+          <input name="name" required>
+        </div>
+        <div class="field">
+          <label>SKU</label>
+          <input name="sku" required>
+        </div>
+        <div class="field" style="grid-column:1 / -1;">
+          <label>Description</label>
+          <textarea name="description" rows="2"></textarea>
+        </div>
+        <div class="field">
+          <label>Initial Quantity</label>
+          <input name="quantity" type="number" value="0" min="0" required>
+        </div>
+        <div class="field">
+          <label>Unit</label>
+          <input name="unit" value="item">
+        </div>
+        <div style="grid-column:1 / -1;">
+          <button class="btn btn-primary" type="submit">Add to inventory</button>
+        </div>
+      </form>
+    </details>
+  {% endif %}
+</div>
+
+<div class="card">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Gift</th>
+        <th>SKU</th>
+        <th>Description</th>
+        <th>Qty</th>
+        <th>Status</th>
+        {% if user.role in ['cx-admin','cx-office','interns'] %}
+          <th>Issue</th>
+        {% endif %}
+        {% if user.role in ['cx-admin','cx-office'] %}
+          <th>Edit stock</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+        {% set is_out = item.quantity <= 0 %}
+        {% set is_low = item.quantity > 0 and item.quantity < 25 %}
+
+        <tr>
+          <td style="font-weight:900;">{{ item.name }}</td>
+          <td>{{ item.sku }}</td>
+          <td style="color:#4b6b55;">{{ item.description or "-" }}</td>
+          <td style="font-weight:900;">{{ item.quantity }}</td>
+          <td>
+            {% if is_out %}
+              <span class="badge out">OUT</span>
+            {% elif is_low %}
+              <span class="badge low">LOW</span>
+            {% else %}
+              <span class="badge">OK</span>
+            {% endif %}
+          </td>
+
+          <td>
+            {% if user.role in ['cx-admin','cx-office','interns'] %}
+              <form method="POST" action="{{ url_for('issue', item_id=item.id) }}" class="btn-row" style="gap:8px; align-items:center;">
+                <input name="quantity" type="number" min="1" value="1" style="width:90px;">
+                <input name="recipient_name" type="text" placeholder="Recipient" required style="min-width: 160px;">
+                <select name="reason" required>
+                  <option value="Client Meeting">Client Meeting</option>
+                  <option value="Staff Recognition">Staff Recognition</option>
+                  <option value="Marketing Event">Marketing Event</option>
+                  <option value="Conference Giveaway">Conference Giveaway</option>
+                  <option value="Other">Other</option>
+                </select>
+                <button class="btn btn-primary" type="submit" {% if is_out %}disabled{% endif %}>Take</button>
+              </form>
+            {% endif %}
+          </td>
+
+          {% if user.role in ['cx-admin','cx-office'] %}
+          <td>
+            <details>
+              <summary style="cursor:pointer; font-weight:900; color: var(--green-dark);">Update</summary>
+              <div style="height:10px;"></div>
+              <form method="POST" action="{{ url_for('inventory_update', item_id=item.id) }}" class="form">
+                <div class="field">
+                  <label>Name</label>
+                  <input name="name" value="{{ item.name }}" required>
+                </div>
+                <div class="field">
+                  <label>SKU</label>
+                  <input name="sku" value="{{ item.sku }}" required>
+                </div>
+                <div class="field" style="grid-column:1 / -1;">
+                  <label>Description</label>
+                  <textarea name="description" rows="2">{{ item.description or "" }}</textarea>
+                </div>
+                <div class="field">
+                  <label>Quantity</label>
+                  <input name="quantity" type="number" min="0" value="{{ item.quantity }}" required>
+                </div>
+                <div class="field">
+                  <label>Unit</label>
+                  <input name="unit" value="{{ item.unit }}">
+                </div>
+                <div style="grid-column:1 / -1;">
+                  <button class="btn" type="submit">Save</button>
+                </div>
+              </form>
+            </details>
+          </td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

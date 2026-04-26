@@ -1,0 +1,101 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="card">
+  <h2 style="margin-top:0;">User Management</h2>
+
+  <div style="height:14px;"></div>
+
+  {% if perms.get("users_manage") %}
+  <details>
+    <summary style="cursor:pointer; font-weight:900; color: var(--green-dark);">Create user</summary>
+    <div style="height:10px;"></div>
+
+    <form method="POST" action="{{ url_for('users_create') }}" class="form">
+      <div class="field">
+        <label>Full name</label>
+        <input name="full_name" required>
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input name="email" type="email" required>
+      </div>
+      <div class="field">
+        <label>Role</label>
+        <select name="role" required>
+          <option value="cx-admin">CX Admin</option>
+          <option value="cx-office">CX Office</option>
+          <option value="interns">Interns</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Initial password</label>
+        <input name="password" type="password" required placeholder="e.g. Temp123!">
+        <div style="margin-top: 5px;">
+          <input type="checkbox" id="showPassword" style="margin-right: 5px;">
+          <label for="showPassword" style="font-weight: normal;">Show password</label>
+        </div>
+      </div>
+
+      <div style="grid-column:1 / -1;">
+        <button class="btn btn-primary" type="submit">Create</button>
+      </div>
+    </form>
+  </details>
+
+  <div style="height:16px;"></div>
+  {% endif %}
+
+  <p style="margin-bottom: 14px; color: var(--gray-dark);">
+    Admins can reset a user password by setting a new temporary password. Passwords are stored securely using hashing and cannot be viewed.
+  </p>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>User</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Status</th>
+        {% if perms.get("users_manage") %}
+          <th>Reset Password</th>
+          <th>Toggle</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+        <tr>
+          <td style="font-weight:900;">{{ u.full_name }}</td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.role }}</td>
+          <td>{{ u.status }}</td>
+          {% if perms.get("users_manage") %}
+          <td>
+            <form method="POST" action="{{ url_for('users_reset_password', user_id=u.id) }}" class="btn-row">
+              <input name="new_password" type="password" required minlength="8" placeholder="New temp password" style="min-width:180px;">
+              <button class="btn" type="submit">Reset</button>
+            </form>
+          </td>
+          <td>
+            <form method="POST" action="{{ url_for('users_toggle', user_id=u.id) }}">
+              <button class="btn" type="submit">
+                {% if u.status == 'active' %}Disable{% else %}Enable{% endif %}
+              </button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+document.getElementById('showPassword').addEventListener('change', function() {
+    var passwordField = document.querySelector('input[name="password"]');
+    passwordField.type = this.checked ? 'text' : 'password';
+});
+</script>
+
+{% endblock %}
